@@ -11,6 +11,7 @@ A World of Warcraft addon that takes a screenshot every time you level up, with 
 - **Name and level in the picture.** A line like **"Thrall reached level 42!"** appears in your chat right before the screenshot.
 - **Level-up screenshots stand out.** They are saved as **PNG** by default, while your normal screenshots keep their usual format.
 - **Your settings stay untouched.** The format is switched only for the level-up shot and restored right after, even if the game crashes in between.
+- **Clean screenshots with RestedXP.** If RestedXP's guide window is open, it is hidden for the level-up shot and shown again right after. You can turn this off with `/lus guides off`.
 - **Lightweight.** It only does something when you level up.
 
 ## Install
@@ -33,6 +34,7 @@ World of Warcraft\_retail_\Interface\AddOns\
 | `/lus on` / `/lus off` | Turns automatic level-up screenshots on or off |
 | `/lus delay <seconds>` | Sets the wait time before the screenshot, from 0.2 to 5 seconds (default: 0.2) |
 | `/lus format png\|jpg\|tga` | Sets the level-up screenshot format (TGA is Windows only) |
+| `/lus guides on` / `/lus guides off` | Hides or shows the RestedXP guide window in level-up screenshots (default: on) |
 | `/lus reset` | Restores all settings to their defaults |
 
 ## Compatibility

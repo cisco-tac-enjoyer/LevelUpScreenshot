@@ -10,6 +10,8 @@ local DEFAULTS = {
   format = "png",
   restoreFormat = nil,
   pendingRestore = false,
+  hideGuides = true,
+  restoreGuideWindow = false,
 }
 
 local db
@@ -52,9 +54,30 @@ local function CancelTimer(timer)
   end
 end
 
+-- RestedXP's guide window is hidden only for the shot and never changes its own "hide guide window" setting.
+local function HideGuideWindow()
+  local frame = _G.RXPFrame
+  if db.hideGuides and frame and frame:IsShown() then
+    frame:Hide()
+    db.restoreGuideWindow = true
+  end
+end
+
+local function RestoreGuideWindow()
+  if not db.restoreGuideWindow then
+    return
+  end
+  db.restoreGuideWindow = false
+  local frame = _G.RXPFrame
+  if frame then
+    frame:Show()
+  end
+end
+
 local function RestoreFormat()
   CancelTimer(safetyTimer)
   safetyTimer = nil
+  RestoreGuideWindow()
   if not db.pendingRestore then
     return
   end
@@ -87,6 +110,7 @@ local function TakeShot()
   db.restoreFormat = GetFormat()
   db.pendingRestore = true
   SetFormat(db.format)
+  HideGuideWindow()
   Screenshot()
   safetyTimer = C_Timer.NewTimer(SAFETY_SECONDS, RestoreFormat)
 end
@@ -98,9 +122,10 @@ local function OnLevel(level)
 end
 
 local function ShowStatus()
-  Print(string.format("%s, delay %.1f s, level-up format %s, normal format %s.",
+  Print(string.format("%s, delay %.1f s, level-up format %s, normal format %s, guide window hidden on shots: %s.",
     db.enabled and "|cff00ff00enabled|r" or "|cffff0000disabled|r",
-    db.delay, string.upper(db.format), string.upper(Normalize(NormalFormat()))))
+    db.delay, string.upper(db.format), string.upper(Normalize(NormalFormat())),
+    db.hideGuides and "|cff00ff00yes|r" or "|cffff0000no|r"))
 end
 
 local function ShowHelp()
@@ -111,6 +136,7 @@ local function ShowHelp()
   Print("/lus on | off - enable or disable")
   Print("/lus delay <seconds> - set the delay (0.2 to 5, default 0.2)")
   Print("/lus format png|jpg|tga - set the level-up screenshot format")
+  Print("/lus guides on|off - hide the RestedXP guide window in level-up screenshots (default on)")
   Print("/lus reset - restore the defaults")
 end
 
@@ -152,11 +178,22 @@ local function HandleSlash(input)
     db.format = fmt
     Print("Level-up format set to " .. string.upper(fmt) .. ".")
     CheckConflict()
+  elseif cmd == "guides" then
+    if arg == "on" then
+      db.hideGuides = true
+      Print("The RestedXP guide window will be hidden in level-up screenshots.")
+    elseif arg == "off" then
+      db.hideGuides = false
+      Print("The RestedXP guide window will stay visible in level-up screenshots.")
+    else
+      Print("Usage: /lus guides on|off")
+    end
   elseif cmd == "reset" then
     db.enabled = DEFAULTS.enabled
     db.delay = DEFAULTS.delay
     db.format = DEFAULTS.format
-    Print("Defaults restored (enabled, 0.2 s, PNG).")
+    db.hideGuides = DEFAULTS.hideGuides
+    Print("Defaults restored (enabled, 0.2 s, PNG, guide window hidden).")
     CheckConflict()
   else
     Print("Unknown command. Type /lus help for a list of commands.")
@@ -184,9 +221,12 @@ frame:SetScript("OnEvent", function(_, event, arg1)
     end
     frame:UnregisterEvent("ADDON_LOADED")
   elseif event == "PLAYER_LOGIN" then
-    if db.pendingRestore then
+    if db.pendingRestore or db.restoreGuideWindow then
+      local interrupted = db.pendingRestore
       RestoreFormat()
-      Print("Restored your normal screenshot format after an interrupted screenshot.")
+      if interrupted then
+        Print("Restored your normal screenshot format after an interrupted screenshot.")
+      end
     end
     CheckConflict()
   elseif event == "PLAYER_LEVEL_UP" then

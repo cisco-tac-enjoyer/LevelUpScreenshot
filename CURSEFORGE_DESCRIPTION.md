@@ -13,6 +13,7 @@
 - **Level-up screenshots stand out.** Level-up screenshots are saved as **PNG** by default, while your normal screenshots keep their usual format. That makes them easy to find in your Screenshots folder.
 - **Your settings stay untouched.** The addon switches the format only for the level-up shot and restores your normal format right after, even if the game crashes in between.
 - **Adjustable timing.** Choose how long to wait after the level-up so the golden level-up effect is in the shot.
+- **Clean screenshots with RestedXP.** If RestedXP's guide window is open, it is hidden for the level-up shot and shown again right after. Turn this off with `/lus guides off`.
 - **Lightweight.** No frames, no libraries, no performance impact. It only does something when you level up.
 - **Private.** The chat line is visible only to you. Nothing is sent to other players.
 
@@ -35,6 +36,7 @@ All commands start with `/lus`.
 | `/lus format png` | Saves level-up screenshots as PNG (default) |
 | `/lus format jpg` | Saves level-up screenshots as JPG |
 | `/lus format tga` | Saves level-up screenshots as TGA (Windows only) |
+| `/lus guides on` / `/lus guides off` | Hides or shows the RestedXP guide window in level-up screenshots (default: on) |
 | `/lus reset` | Restores all settings to their defaults |
 
 **Examples**
